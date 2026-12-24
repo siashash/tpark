@@ -31,14 +31,16 @@
   .section-title { font-size:.82rem; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:#6b7280; margin:0 0 9px; display:flex; justify-content:space-between; align-items:center; }
 
   /* item grid */
-  .items-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; }
-  .item-card { background:#fff; border-radius:12px; padding:10px 12px; border:1px solid #e5e7eb; display:flex; flex-direction:column; gap:7px; box-shadow:0 1px 4px rgba(0,0,0,.05); position:relative; }
-  .qty-bubble { position:absolute; top:8px; right:8px; min-width:22px; height:22px; border-radius:11px; background:#ea580c; color:#fff; font-size:.8rem; font-weight:900; display:none; align-items:center; justify-content:center; padding:0 6px; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .items-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; }
+  .item-card { background:#fff; border-radius:10px; padding:8px 10px; border:1px solid #e5e7eb; display:flex; flex-direction:column; gap:5px; box-shadow:0 1px 4px rgba(0,0,0,.05); position:relative; }
+  .qty-bubble { position:absolute; top:6px; right:6px; min-width:20px; height:20px; border-radius:10px; background:#ea580c; color:#fff; font-size:.72rem; font-weight:900; display:none; align-items:center; justify-content:center; padding:0 5px; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.2); }
   .qty-bubble.show { display:flex; }
   .item-card:hover { border-color:#059669; }
-  .item-name { font-weight:800; font-size:1.02rem; color:#111827; }
-  .item-price { color:#059669; font-weight:800; font-size:1.15rem; }
-  .item-add { margin-top:3px; background:#059669; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:800; font-size:.92rem; cursor:pointer; }
+  .item-name { font-weight:800; font-size:.9rem; color:#111827; }
+  .item-price { color:#059669; font-weight:800; font-size:1rem; }
+  .item-edit { background:transparent; border:none; color:#6b7280; font-size:.8rem; cursor:pointer; padding:0 2px; vertical-align:middle; line-height:1; }
+  .item-edit:active { color:#059669; }
+  .item-add { margin-top:2px; background:#059669; color:#fff; border:none; border-radius:7px; padding:6px 10px; font-weight:800; font-size:.82rem; cursor:pointer; }
   .item-add:active { transform:scale(.96); }
 
   /* add item form */
@@ -74,6 +76,11 @@
 
   .status { padding:9px 12px; font-size:.82rem; text-align:center; color:#6b7280; border-top:1px solid #e5e7eb; background:#fff; }
 
+  /* reports */
+  .card { background:#fff; border-radius:12px; padding:12px; border:1px solid #e5e7eb; box-shadow:0 1px 4px rgba(0,0,0,.05); white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:.85rem; line-height:1.5; color:#1f2937; }
+  .empty-card { text-align:center; color:#9ca3af; padding:30px 10px; font-size:.98rem; font-weight:600; }
+  .report-title { font-weight:800; font-size:1.05rem; margin:0 0 8px; color:#064e3b; text-align:center; }
+  .report-summary { margin-top:10px; padding-top:8px; border-top:1px dashed #e5e7eb; font-weight:800; color:#059669; }
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(140px); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:.92rem; font-weight:600; opacity:0; transition:transform .25s, opacity .25s; pointer-events:none; z-index:60; box-shadow:0 6px 20px rgba(0,0,0,.25); }
   .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
 
@@ -135,12 +142,41 @@
 
     <div class="actions">
       <div class="row">
-        <button class="btn primary" onclick="app.sendWhatsApp()" id="waBtn">💬 Send Bill on WhatsApp</button>
-        <button class="btn warn" onclick="app.printBill()">🖨 Print / Save PDF</button>
+        <button class="btn primary" onclick="app.saveBillAndPrint()" id="savePrintBtn">💾 Save Bill & Print</button>
       </div>
       <div class="row">
-        <button class="btn secondary" onclick="app.clearCart()">🗑 Clear Cart</button>
-        <button class="btn outline" onclick="app.loadExample()">📦 Load Example Cart</button>
+        <button class="btn danger" onclick="app.clearCart()" style="background:#f97316;">🗑 Clear Cart</button>
+        <button class="btn outline" onclick="app.sendWhatsApp()" id="waBtn">💬 Send on WhatsApp</button>
+      </div>
+      <div class="row" style="align-items:center; flex-wrap:wrap;">
+        <label style="font-weight:700; font-size:.9rem; color:#374151;">Daily:</label>
+        <input type="date" id="dailyReportDate" style="flex:1; min-width:140px; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
+        <button class="btn secondary" onclick="app.showDailyReport()">📅 Daily Report</button>
+      </div>
+      <div class="row" style="align-items:center; flex-wrap:wrap;">
+        <label style="font-weight:700; font-size:.9rem; color:#374151;">Monthly:</label>
+        <input type="month" id="monthlyReportMonth" style="flex:1; min-width:140px; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
+        <button class="btn secondary" onclick="app.showMonthlyReport()">📆 Monthly Report</button>
+      </div>
+      <div class="row">
+        <button class="btn outline" onclick="app.exportProductsMaster()">📤 Download Products Master</button>
+        <button class="btn outline" onclick="app.exportSalesLedger()">📤 Export Full Ledger</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Today's Saved Bills <span id="todayBillsCount" style="font-weight:600; color:#059669; font-size:.85rem;"></span></div>
+      <div class="card" id="todayBillsBox">
+        <div class="empty-card" id="emptyTodayBills">No bills saved today yet.</div>
+        <div id="todayBillsList"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Reports <span id="reportRefresh" style="font-weight:600; color:#059669; font-size:.85rem; cursor:pointer;" onclick="app.refreshReports()">↻</span></div>
+      <div class="card" id="reportsBox">
+        <div class="empty-card" id="emptyReports">Select a report above to view it here.</div>
+        <div id="reportContent"></div>
       </div>
     </div>
   </main>
@@ -169,6 +205,8 @@
 
   let items = [];
   let cart = []; // {id, name, price, qty}
+  let salesHistory = []; // ledger of completed sales
+  let lastSavedBill = null; // last saved bill for printing
   let isOnline = navigator.onLine === true;
 
   const els = {
@@ -191,21 +229,25 @@
     try {
       const si = localStorage.getItem('tc_items');
       const sc = localStorage.getItem('tc_cart');
+      const sh = localStorage.getItem('tc_sales_history');
       const cn = localStorage.getItem('tc_customer');
       const cp = localStorage.getItem('tc_phone');
       if (si) items = JSON.parse(si); else items = defaultItems.slice();
       if (sc) cart = JSON.parse(sc); else cart = [];
+      if (sh) salesHistory = JSON.parse(sh); else salesHistory = [];
       if (cn) els.customerName.value = cn;
       if (cp) els.customerPhone.value = cp;
     } catch(e){
       items = defaultItems.slice();
       cart = [];
+      salesHistory = [];
     }
   }
   function save(){
     try {
       localStorage.setItem('tc_items', JSON.stringify(items));
       localStorage.setItem('tc_cart', JSON.stringify(cart));
+      localStorage.setItem('tc_sales_history', JSON.stringify(salesHistory));
       localStorage.setItem('tc_customer', els.customerName.value.trim());
       localStorage.setItem('tc_phone', els.customerPhone.value.trim());
     } catch(e){ /* ignore quota errors */ }
@@ -224,7 +266,7 @@
       card.className = 'item-card';
       card.innerHTML =
         '<div class="item-name">'+escapeHtml(it.name)+'</div>'+
-        '<div class="item-price">'+money(it.price)+'</div>'+
+        '<div class="item-price">'+money(it.price)+' <button class="item-edit" onclick="app.editItemPrice(\''+escapeAttr(it.id)+'\')" title="Edit price">✎</button></div>'+
         '<span class="qty-bubble" id="bubble-'+escapeAttr(it.id)+'"></span>'+
         '<button class="item-add" onclick="app.addItem(\''+escapeAttr(it.id)+'\')">Add +</button>';
       els.itemsGrid.appendChild(card);
@@ -288,6 +330,16 @@
       else { cart.push({id:it.id, name:it.name, price:it.price, qty:1}); }
       save(); renderCart(); toast('Added '+it.name);
     },
+    editItemPrice(id){
+      const it = items.find(x=>x.id===id);
+      if(!it) return;
+      const input = prompt('New price for "'+it.name+'":', String(it.price));
+      if(input === null || String(input).trim() === '') return;
+      const price = parseFloat(String(input).trim());
+      if(isNaN(price) || price < 0){ toast('Enter a valid price'); return; }
+      it.price = Math.round(price*100)/100;
+      save(); renderItems(); toast('Price updated for '+it.name);
+    },
     changeQty(idx, delta){
       if(idx<0 || idx>=cart.length) return;
       cart[idx].qty += delta;
@@ -331,28 +383,241 @@
       cart = ex.map(e=>({...e}));
       save(); renderCart(); toast('Example cart loaded');
     },
-    sendWhatsApp(){
+    recordSale(){
+      if(!cart.length) return;
+      const total = cart.reduce((s,c)=>s+(c.price*c.qty),0);
+      salesHistory.push({
+        date: new Date().toISOString(),
+        customer: els.customerName.value.trim(),
+        phone: els.customerPhone.value.trim(),
+        items: cart.map(c=>({...c})),
+        total: total,
+        itemCount: cart.reduce((s,c)=>s+c.qty,0),
+      });
+      save();
+    },
+    exportProductsMaster(){
+      const lines = [];
+      lines.push('ID,Name,Price');
+      items.forEach(it => {
+        lines.push(it.id + ',' + escapeCsv(it.name) + ',' + it.price);
+      });
+      downloadText('products_master.txt', lines.join('\n'));
+      toast('Products master saved to products_master.txt');
+    },
+    exportSalesLedger(){
+      if(salesHistory.length===0){
+        toast('No sales ledger to export.');
+        return;
+      }
+      const lines = [];
+      lines.push('TCorner Sales Ledger');
+      lines.push('Exported: ' + new Date().toLocaleString());
+      lines.push('================================');
+      salesHistory.forEach((s,i)=>{
+        const time = new Date(s.date).toLocaleString();
+        const cust = s.customer?'Customer: '+s.customer:'Customer: (walk-in)';
+        const phone = s.phone?' | Phone: '+s.phone:'';
+        lines.push('');
+        lines.push('Sale #' + (i+1) + ' - ' + time);
+        lines.push(cust + phone);
+        s.items.forEach(c=>{
+          lines.push('  - '+c.name+' x '+c.qty+' @ '+money(c.price)+' = '+money(c.price*c.qty));
+        });
+        lines.push('  Subtotal: '+money(s.total));
+      });
+      lines.push('');
+      lines.push('================================');
+      const total = salesHistory.reduce((sum,a)=>sum+a.total,0);
+      const itemCnt = salesHistory.reduce((sum,a)=>sum+a.itemCount,0);
+      lines.push('Grand Total: '+money(total));
+      lines.push('Total Transactions: '+salesHistory.length);
+      lines.push('Total Items Sold: '+itemCnt);
+      const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,13);
+      downloadText('sales_ledger_'+stamp+'.txt', lines.join('\n'));
+      toast('Full sales ledger saved to sales_ledger_'+stamp+'.txt');
+    },
+    generateDailyReport(dateStr){
+      const daySales = salesHistory.filter(s=>s.date.slice(0,10)===dateStr);
+      const lines = [];
+      lines.push('TCorner Daily Report');
+      lines.push('Date: '+dateStr);
+      lines.push('--------------------');
+      if(daySales.length===0){
+        lines.push('No sales recorded.');
+      } else {
+        daySales.forEach((s,i)=>{
+          const time = new Date(s.date).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+          const itemSummary = s.items.map(c=>c.name+' x '+c.qty).join(', ');
+          const cust = s.customer?' (Customer: '+s.customer+')':'';
+          lines.push((i+1)+'. '+time+' - '+itemSummary+' - '+money(s.total)+cust);
+        });
+        lines.push('--------------------');
+        const total = daySales.reduce((sum,a)=>sum+a.total,0);
+        const itemCnt = daySales.reduce((sum,a)=>sum+a.itemCount,0);
+        lines.push('Total Sales: '+money(total));
+        lines.push('Transactions: '+daySales.length);
+        lines.push('Items Sold: '+itemCnt);
+      }
+      return lines.join('\n');
+    },
+    generateMonthlyReport(yearMonth){
+      const monthSales = salesHistory.filter(s=>s.date.slice(0,7)===yearMonth);
+      const lines = [];
+      const d = new Date(yearMonth+'-01');
+      const monthName = d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      lines.push('TCorner Monthly Report');
+      lines.push('Month: '+yearMonth+' ('+monthName+')');
+      lines.push('--------------------');
+      if(monthSales.length===0){
+        lines.push('No sales recorded.');
+      } else {
+        const byDay = {};
+        monthSales.forEach(s=>{
+          const key = s.date.slice(0,10);
+          if(!byDay[key]) byDay[key]=[];
+          byDay[key].push(s);
+        });
+        Object.keys(byDay).sort().forEach(dayKey=>{
+          const dayTotal = byDay[dayKey].reduce((sum,a)=>sum+a.total,0);
+          const dayItems = byDay[dayKey].reduce((sum,a)=>sum+a.itemCount,0);
+          lines.push(dayKey+': '+money(dayTotal)+' ('+byDay[dayKey].length+' transactions, '+dayItems+' items)');
+        });
+        lines.push('--------------------');
+        const total = monthSales.reduce((sum,a)=>sum+a.total,0);
+        const itemCnt = monthSales.reduce((sum,a)=>sum+a.itemCount,0);
+        const activeDays = Object.keys(byDay).length;
+        lines.push('Total Sales: '+money(total));
+        lines.push('Transactions: '+monthSales.length);
+        lines.push('Items Sold: '+itemCnt);
+        lines.push('Active Days: '+activeDays);
+      }
+      return lines.join('\n');
+    },
+    showDailyReport(){
+      const input = document.getElementById('dailyReportDate');
+      const dateStr = (input && input.value) ? input.value : new Date().toISOString().slice(0,10);
+      if(input && !input.value) input.value = dateStr;
+      const report = this.generateDailyReport(dateStr);
+      downloadText('daily_report_'+dateStr+'.txt', report);
+      this.renderReports(report, 'Daily Report - '+dateStr);
+      toast('Daily report saved to daily_report_'+dateStr+'.txt');
+    },
+    showMonthlyReport(){
+      const input = document.getElementById('monthlyReportMonth');
+      const ym = (input && input.value) ? input.value : new Date().toISOString().slice(0,7);
+      if(input && !input.value) input.value = ym;
+      const report = this.generateMonthlyReport(ym);
+      downloadText('monthly_report_'+ym+'.txt', report);
+      this.renderReports(report, 'Monthly Report - '+ym);
+      toast('Monthly report saved to monthly_report_'+ym+'.txt');
+    },
+    renderReports(text, title){
+      const box = document.getElementById('reportContent');
+      const empty = document.getElementById('emptyReports');
+      empty.style.display = 'none';
+      box.innerHTML = '<div class="report-title">'+escapeHtml(title)+'</div>'+escapeHtml(text);
+      const summary = text.match(/Total Sales: .+/);
+      if(summary){
+        box.innerHTML += '<div class="report-summary">'+escapeHtml(summary[0])+'</div>';
+      }
+    },
+    refreshReports(){
+      const input = document.getElementById('dailyReportDate');
+      const day = (input && input.value) ? input.value : new Date().toISOString().slice(0,10);
+      const report = this.generateDailyReport(day);
+      const isToday = day === new Date().toISOString().slice(0,10);
+      this.renderReports(report, 'Daily Report - '+day + (isToday?' (Today)':''));
+    },
+    renderTodayBills(){
+      const today = new Date().toISOString().slice(0,10);
+      const todays = salesHistory.filter(s=>s.date.slice(0,10)===today);
+      const list = document.getElementById('todayBillsList');
+      const empty = document.getElementById('emptyTodayBills');
+      const count = document.getElementById('todayBillsCount');
+      if(!list || !empty) return;
+      list.innerHTML = '';
+      if(todays.length===0){
+        empty.style.display = 'block';
+        if(count) count.textContent = '(0)';
+        return;
+      }
+      empty.style.display = 'none';
+      if(count) count.textContent = '('+todays.length+')';
+      todays.slice().reverse().forEach((s, idx)=>{
+        const time = new Date(s.date).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+        const itemsText = s.items.map(c=>c.name+' x '+c.qty).join(', ');
+        const cust = s.customer ? ' | ' + escapeHtml(s.customer) : '';
+        const row = document.createElement('div');
+        row.style.padding = '8px 0';
+        row.style.borderBottom = '1px solid #f3f4f6';
+        row.innerHTML = '<div style="font-weight:700; color:#111827;">#'+(todays.length-idx)+' • '+time+' • '+money(s.total)+cust+'</div>'+
+                        '<div style="font-size:.8rem; color:#6b7280; margin-top:2px;">'+escapeHtml(itemsText)+'</div>';
+        list.appendChild(row);
+      });
+      const total = todays.reduce((sum,a)=>sum+a.total,0);
+      const totalRow = document.createElement('div');
+      totalRow.style.paddingTop = '8px';
+      totalRow.style.fontWeight = '900';
+      totalRow.style.color = '#059669';
+      totalRow.textContent = 'Today Total: '+money(total);
+      list.appendChild(totalRow);
+    },
+    saveBill(){
       if(!cart.length){
         toast('Cart is empty. Add items first.');
         return;
       }
-      const text = buildBillText();
-      const phone = els.customerPhone.value.trim().replace(/\s+/g,'');
+      // snapshot for printing
+      lastSavedBill = {
+        date: new Date().toLocaleString(),
+        customer: els.customerName.value.trim(),
+        phone: els.customerPhone.value.trim(),
+        items: cart.map(c=>({...c})),
+        total: cart.reduce((s,c)=>s+(c.price*c.qty),0),
+      };
+      // Record the sale
+      this.recordSale();
+      cart = [];
+      save();
+      renderCart();
+      this.renderTodayBills();
+      this.refreshReports();
+      toast('Bill saved. You can print now.');
+    },
+    saveBillAndPrint(){
+      if(cart.length){
+        this.saveBill();
+      }
+      this.printBill();
+    },
+    sendWhatsApp(){
+      const source = cart.length ? cart : (lastSavedBill ? lastSavedBill.items : []);
+      if(!source.length){
+        toast('No bill to send. Add items or save a bill first.');
+        return;
+      }
+      const text = cart.length ? buildBillText() : buildBillTextFrom(source, lastSavedBill);
+      const phone = (cart.length ? els.customerPhone.value.trim() : (lastSavedBill && lastSavedBill.phone) || '').replace(/\s+/g,'');
       const url = phone ? ('https://wa.me/'+phone+'?text='+encodeURIComponent(text))
                         : ('https://wa.me/?text='+encodeURIComponent(text));
       els.waBtn.textContent = 'Opening WhatsApp…';
       els.waBtn.disabled = true;
       setTimeout(()=>{
         try { window.open(url, '_blank'); } catch(e){ toast('Could not open WhatsApp'); }
-        cart = [];
-        save(); renderCart(); toast('Bill sent & cart cleared');
-        els.waBtn.textContent = '💬 Send Bill on WhatsApp';
+        els.waBtn.textContent = '💬 Send on WhatsApp';
         els.waBtn.disabled = false;
-      }, 100);
+      }, 200);
     },
     printBill(){
-      if(!cart.length){ toast('Cart is empty.'); return; }
-      const total = cart.reduce((s,c)=>s+(c.price*c.qty),0);
+      const bill = cart.length ? {
+        date: new Date().toLocaleString(),
+        customer: els.customerName.value.trim(),
+        phone: els.customerPhone.value.trim(),
+        items: cart.map(c=>({...c})),
+        total: cart.reduce((s,c)=>s+(c.price*c.qty),0),
+      } : lastSavedBill;
+      if(!bill || !bill.items || !bill.items.length){ toast('No saved bill to print. Save a bill first.'); return; }
       const win = window.open('', '', 'width=600');
       const html = `
       <html><head><meta charset="UTF-8"><title>TCorner Bill</title>
@@ -378,19 +643,19 @@
       </style></head><body>
       <div class="receipt">
         <div class="h"><h1>TCorner</h1><div class="s">Billing Receipt</div></div>
-        <div class="row"><span>Date:</span><span>${new Date().toLocaleString()}</span></div>
-        ${els.customerName.value.trim()?'<div class="row"><span>Customer:</span><span>'+escapeHtml(els.customerName.value)+'</span></div>':''}
-        ${els.customerPhone.value.trim()?'<div class="row"><span>Phone:</span><span>'+escapeHtml(els.customerPhone.value)+'</span></div>':''}
+        <div class="row"><span>Date:</span><span>${escapeHtml(bill.date)}</span></div>
+        ${bill.customer?'<div class="row"><span>Customer:</span><span>'+escapeHtml(bill.customer)+'</span></div>':''}
+        ${bill.phone?'<div class="row"><span>Phone:</span><span>'+escapeHtml(bill.phone)+'</span></div>':''}
         <div class="sep2"></div>
-        ${cart.map(c=>{
+        ${bill.items.map(c=>{
           const line = money(c.price*c.qty);
           return `<div class="item"><div><div class="name">${escapeHtml(c.name)}</div><div class="meta">${money(c.price)} x ${c.qty}</div></div><div class="price">${line}</div></div>`;
         }).join('')}
         <div class="sep2"></div>
-        <div class="tot">Grand Total: ${money(total)}</div>
+        <div class="tot">Grand Total: ${money(bill.total)}</div>
         <div class="foot">Thank you for shopping at TCorner!<br>Visit again.</div>
         <div class="cut">***</div>
-        <button class="no-print" onclick="window.print()" style="margin-top:10px;width:100%;padding:8px;background:#059669;color:#fff;border:none;font-weight:bold;cursor:pointer;font-size:13px;">Print / Save as PDF</button>
+        <button class="no-print" onclick="window.print()" style="margin-top:10px;width:100%;padding:8px;background:#059669;color:#fff;border:none;font-weight:bold;cursor:pointer;font-size:13px;">Print</button>
       </div>
       </body></html>`;
       win.document.write(html);
@@ -419,6 +684,21 @@
     });
     lines.push('--------------------------------');
     lines.push('*Total: '+money(cart.reduce((s,c)=>s+(c.price*c.qty),0))+'*');
+    lines.push('Thank you for shopping at TCorner! 🙏');
+    return lines.join('\n');
+  }
+  function buildBillTextFrom(itemsList, bill){
+    const lines = [];
+    lines.push('*'+SHOP+' Bill*');
+    if(bill && bill.customer) lines.push('Customer: '+escapeMd(bill.customer));
+    if(bill && bill.phone) lines.push('Phone: '+escapeMd(bill.phone));
+    lines.push('Date: '+(bill && bill.date ? bill.date : nowFormatted()));
+    lines.push('--------------------------------');
+    itemsList.forEach((c,i)=>{
+      lines.push((i+1)+'. '+escapeMd(c.name)+' x '+c.qty +' = '+money(c.price*c.qty));
+    });
+    lines.push('--------------------------------');
+    lines.push('*Total: '+money(itemsList.reduce((s,c)=>s+(c.price*c.qty),0))+'*');
     lines.push('Thank you for shopping at TCorner! 🙏');
     return lines.join('\n');
   }
@@ -482,6 +762,12 @@
   load();
   renderItems();
   renderCart();
+  const dailyInput = document.getElementById('dailyReportDate');
+  const monthInput = document.getElementById('monthlyReportMonth');
+  if(dailyInput) dailyInput.value = new Date().toISOString().slice(0,10);
+  if(monthInput) monthInput.value = new Date().toISOString().slice(0,7);
+  app.renderTodayBills();
+  app.refreshReports();
 
   // persist customer/phone on change
   els.customerName.addEventListener('input', save);
@@ -491,6 +777,22 @@
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
   function escapeAttr(s){ return String(s).replace(/'/g,"&#39;"); }
   function escapeMd(s){ return String(s).replace(/[*_`]/g, '\\$&'); }
+  function escapeCsv(s){
+    s = String(s);
+    if(/[",\n\r]/.test(s)){ return '"' + s.replace(/"/g,'""') + '"'; }
+    return s;
+  }
+  function downloadText(filename, content){
+    const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 
   function toast(msg){
     const t = document.getElementById('toast');
